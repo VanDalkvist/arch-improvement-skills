@@ -1,109 +1,99 @@
 ---
 name: arch-improvement-product-review
-description: Use when independently reviewing an implementation slice or codebase against user/product requirements, verifying end-to-end user journeys, UX completeness, edge cases, and failure feedback.
+description: Black-box synthetic user journey review for CLIs, APIs, agent tools, and UIs. Traverses real user journeys as an outside operator without inspecting internal implementation code.
 ---
 
-# Arch Improvement Product Review
+# Arch Improvement Product Review (Black-Box Synthetic User Testing)
 
 ## Purpose
 
-Independently verify whether the product or user problem has actually been solved, rather than merely checking whether tests pass or architecture rules are met.
+Independently verify the actual end-to-end user experience by executing real user journeys as an outside operator.
 
-Lead with real user impact, completeness of the user journey, and honesty about failure modes.
+Evaluate the product as a black box: observe what the user or calling agent actually sees, experiences, and encounters, without inspecting internal implementation details.
 
-## The Iron Laws of Product Review
+## Core Invariant: Black-Box Isolation
 
 ```
-1. NO TOOL EXECUTION = INVALID REVIEW (REJECTED AS HALLUCINATION)
-2. SPEC-TO-CODE DIFF IS MANDATORY (EVERY OMISSION IS A DEFECT)
-3. ADVERSARIAL RED-TEAMING (PRESUMPTION OF DEFECT)
+DO NOT READ IMPLEMENTATION SOURCE CODE OR GIT DIFF DURING PRODUCT REVIEW.
 ```
 
-- Any review that completes with zero tool executions (`bash`, `read`, inspection scripts) or lacks terminal execution receipts is **automatically disqualified and rejected**.
-- Reviewers must approach the implementation adversarially: assume bugs exist and actively search for edge cases, race conditions, double triggers, and misleading output.
+- When conducting a product review, you are an external user or calling agent.
+- Do not inspect internal files, functions, schemas, or git diffs to see how the code is structured (that is the job of unit tests and architecture review).
+- Interact with the system **exclusively through its public surfaces**: CLI commands, input arguments, environment flags, HTTP endpoints, browser pages, or public tool calls.
 
 ## When To Use
 
-- In state S9 of `arch-improvement-loop` as part of the parallel dual-contour verification gate (running concurrently with `arch-rules-implementation-review`).
-- When evaluating any feature, bugfix, or refactor to verify that the end-to-end user or operator experience remains intact, coherent, and free of silent regressions.
+- In state S9 of `arch-improvement-loop` as the product verification circuit alongside `arch-rules-implementation-review`.
+- When evaluating any feature, bugfix, or refactor to verify that the end-to-end user or operator experience remains intact, coherent, and free of regressions.
 - When an implementation passes unit tests but needs verification against actual user expectations, CLI/UI ergonomics, and edge states.
 
-## Mandatory Analysis & Verification Steps
+## The Three Golden Journeys (Execution Matrix)
 
-Every product review must systematically execute four concrete steps:
+Actively execute real commands or interactions across three mandatory journeys:
 
-### Step 1: Spec-to-Code Gap Analysis (Diff against Plan/PRD)
-- Read the active plan/PRD/specification and run `git diff <base>..HEAD` to compare requirements line-by-line.
-- Check: Did the implementation omit any specified header, envelope, argument, schema field, or error status?
-- Any gap between the specification and actual code is automatically classified as a defect ([P1] or [P2]).
+### 1. Happy Path (Primary Value Journey)
+- Execute the primary intended user flow with realistic, valid inputs.
+- **Verification checks:**
+  - Did the command/flow complete successfully with exit code 0?
+  - Is the delivered outcome complete, clear, and directly usable?
+  - Does the output avoid cognitive noise, internal stack traces, or developer jargon?
+  - Is progress feedback provided if the operation takes noticeable time?
 
-### Step 2: Adversarial User Journey Tracing & Active Probing
-Trace and actively execute commands verifying the primary and edge flows:
-- **Input:** How does the user trigger or configure the action? Are arguments, flags, and inputs intuitive and validated early?
-- **Reaction & Feedback:** Does the system provide clear, immediate, and continuous progress feedback during work? Does it avoid hanging silently?
-- **Result & Raw Payload Inspection:** What does the user or caller LLM **literally see**? Inspect the exact strings/payloads. Does it leak internal IDs (e.g. `child-subagent:...`), raw stack traces, or unformatted blobs? Is there a clear envelope (e.g. `[Subagent Reports Available]:\n\n`)?
-- **Errors & Failures:** What happens when the background task or subagent fails or aborts? Does the caller receive an actionable report or get left in the dark?
+### 2. Cold-Start / Empty State (Zero-Data Journey)
+- Trigger the command or view in a fresh environment, with no prior records, an empty query, or missing data.
+- **Verification checks:**
+  - Does the system show a helpful, legible empty state (e.g. "No items found. Run `...` to create one")?
+  - Does it avoid crashing, throwing raw runtime errors, or exiting with silent blankness?
 
-### Step 3: Operational & UX Blind Spots Audit
-- **Double Invocations & Split Ownership:** Does more than one component initiate the same action (e.g. both tool body and background task submitting to the same child conversation)?
-- **Silent Swallows:** Ensure no errors, rejected promises, non-zero subprocess exits, or edge cases are silently suppressed or replaced with fake success.
-- **Unclosed & Edge States:**
-  - Empty data or zero search results (does it clearly state "no items found" or crash/display blankness?).
-  - Cancellation or abort (clean termination without leaving corrupt state or zombie processes).
-  - Background/daemon modes (proper status reporting, logs, and PID/socket lifecycle).
+### 3. Error Recovery & Edge Case (Adversarial Operator Journey)
+- Pass invalid arguments, malformed options, nonexistent paths/IDs, or trigger an abort (Ctrl-C/cancellation).
+- **Verification checks:**
+  - Does the failure surface an actionable error message explaining **what went wrong** and **what the user can do next**?
+  - Are internal exceptions or raw stack traces shielded from the user?
+  - Does failure or cancellation leave background processes, locks, or dirty files hanging?
 
-### Step 4: Severity Classification (User-Impact Focused)
+## Severity Classification (User-Impact Focused)
 
-- **P0 (Catastrophic / Blocking):**
-  - Core user journey is broken or impossible to complete.
-  - Data loss, corruption, or irreversible destructive action without confirmation.
-  - False success: reporting success while the underlying operation failed or dropped data.
-- **P1 (Critical UX / Journey Defect):**
-  - Major user journey failure, race condition, or unexpected blocker in primary flows.
-  - Double submission / split ownership of execution.
-  - Silent failure leaving the user unable to know what happened or recover.
-  - Broken contract with the operator/caller (missing output, wrong exit code, corrupted payload).
-- **P2 (Degraded Experience / Edge Defect):**
-  - Missing envelope/header that causes caller confusion or LLM misinterpretation.
-  - Secondary user journey defect or unhandled edge condition (empty lists, cancelled state).
-  - Confusing, vague, or misleading error messages.
-  - Leaking internal developer jargon / IDs into user-facing output.
-  - Missing progress feedback during long operations where work still eventually succeeds.
-- **P3 (Cosmetic / Minor Ergonomics):**
-  - Minor text or formatting inconsistencies.
-  - Suboptimal default value or slight CLI/UI ergonomics polish.
+- **P0 (Catastrophic / Blocker):**
+  - Data loss, corruption, or irreversible destructive action without explicit user confirmation.
+  - Process hangs indefinitely or enters an infinite loop without exiting.
+  - False success: reporting success while the operation silently failed or dropped user data.
+- **P1 (Critical Journey Failure):**
+  - Primary happy path is broken or impossible to complete.
+  - Command crashes with an unhandled runtime error or exits silently with zero feedback.
+  - Inability to recover from a common user mistake without manual database/file intervention.
+- **P2 (Degraded Experience / Unhandled State):**
+  - Unhelpful error message that dumps a raw stack trace or internal error code without next-step guidance.
+  - Blank output or silent exit on empty data without explaining what happened.
+  - Long-running operation with zero feedback, leaving the user unsure if the system is hung.
+  - Broken CLI contract (wrong exit code, unformatted output blob).
+- **P3 (Cosmetic / Minor Polish):**
+  - Minor phrasing, typos, formatting, alignment, or non-blocking ergonomic suggestions.
 
 ## Canonical Output Format
-
-Every product review must strictly format its findings, tool execution receipts, and verification block:
 
 ```markdown
 # Продуктовое ревью [S9b: Product Verify Gate]
 
-## 1. Terminal Execution Receipts
-```bash
-# Paste raw terminal command(s) and their actual output tail here:
-$ git diff --stat <base>..HEAD
-...
-$ node --test <test-file>
-...
-```
+## 1. Executed User Journeys
+1. **Happy Path:** `<command or action>` -> `<outcome: PASS / FAIL / issues>`
+2. **Empty / Cold-Start:** `<command or action>` -> `<outcome: PASS / FAIL / issues>`
+3. **Error Recovery:** `<command or action>` -> `<outcome: PASS / FAIL / issues>`
 
-## 2. Spec-to-Code Gap Analysis
-- Documented Spec vs. Actual Implementation comparison notes.
-
-## 3. Findings
+## 2. Findings
 - [P1/P2/P3] <title>
-  - Scenario: <пользовательский шаг, где происходит сбой или непонимание>
-  - Expectation: <что легитимно ожидает пользователь/оператор по спецификации>
-  - Reality: <что происходит фактически>
+  - Journey: Happy Path | Empty State | Error Recovery
+  - Action: <exact command or input supplied>
+  - Expectation: <what a user or calling agent legitimately expects>
+  - Reality: <what the system actually printed or did>
   - Fix decision: fix-now | log-only | blocked
 
 (If no defects are found, state: "Findings: - None")
 
-## 4. Product Verification
-- User Journey Covered: YES | PARTIAL | NO
-- Missing UX States: ...
+## 3. Product Verification
+- Primary Journey Complete: YES | NO
+- Feedback & Error Clarity: YES | NO
+- Clean State & Clean Exit: YES | NO
 - Residual User Risk: ...
 
 ## Итоговый вердикт
@@ -113,20 +103,18 @@ VERDICT: PASS | FAIL
 ## Verdict Rules
 
 - **VERDICT: FAIL** if:
-  - Any unresolved P0, P1, or P2 findings exist (P0, P1, and P2 findings all fail the review gate).
-  - Terminal Execution Receipts are missing or show zero tool calls.
-  - `User Journey Covered` is `NO` or `PARTIAL` with unverified critical steps.
-  - Spec-to-Code gaps exist without explicit documented rationale.
-  - Silent swallows or false-positive success states are detected in the active slice.
+  - Any unresolved P0, P1, or P2 findings exist (P0, P1, and P2 are all blocking defects that fail the review gate).
+  - The primary happy path failed to complete.
+  - Silent failure or false success is detected.
 - **VERDICT: PASS** only when:
-  - Terminal Execution Receipts confirm real commands were executed.
-  - All target user journeys are thoroughly covered (`User Journey Covered: YES`).
+  - All target journeys were tested through real execution.
+  - The primary happy path succeeds completely.
   - No open P0, P1, or P2 findings exist.
-  - Any P3 findings (minor polish or cosmetic ergonomics) are triaged with explicit `Fix decision` and residual user risk is clearly documented and acceptable.
+  - Only P3 findings (minor polish or cosmetic suggestions) remain triaged as `log-only`.
 
-## Guardrails
+## Common Mistakes
 
-- A review with zero tool executions is automatically disqualified.
-- Do not substitute passing unit or mock tests for real user journey tracing.
-- Do not excuse silent swallows as "clean error handling".
-- Inspect raw strings: verify what the user/caller actually sees.
+- Inspecting code or git diff instead of executing black-box commands.
+- Substituting unit test results for real user interaction.
+- Excusing raw stack traces or silent exits as "expected internal errors".
+- Testing only the happy path while ignoring empty states and invalid arguments.
