@@ -32,7 +32,7 @@ Hard rules:
 | S4 Review | `arch-improvement-review`, `arch-rules-implementation-review` | Severity-ranked findings | S5 |
 | S5 Triage Gate | `arch-improvement-review`, `arch-improvement-ledger` | `fix-now`, `log-only`, `blocked` decisions | S6 if fix-now exists; S10 if none |
 | S6 Plan Write | `superpowers:writing-plans`, `arch-rules-slice-planning` | Saved Superpowers plan with checkbox steps | S7 |
-| S7 Plan Review | `superpowers:executing-plans` | Critical review of the plan before execution | S8 if plan is sound; S6 if plan has gaps; S11 if blocked |
+| S7 Plan Review | `arch-rules-slice-planning`, `superpowers:writing-plans` | Critical review of the plan before execution | S8 if plan is sound; S6 if plan has gaps; S11 if blocked |
 | S8 Execute Fix Slice | `arch-improvement-fix`, `superpowers:test-driven-development` | Red/green evidence or documented non-code validation | S9 per slice; S8 for next slice |
 | S9 Verify Gate | `superpowers:verification-before-completion`, `arch-rules-implementation-review`, `arch-improvement-product-review` | Fresh verification evidence (dual-circuit PASS) | S10 if all selected fixes verified; S8 if a planned slice remains; S11 if blocked |
 | S10 Ledger Update | `arch-improvement-ledger` | Cycle section in markdown ledger | S11 |
@@ -84,22 +84,14 @@ Before merging a completed branch or advancing from S9 to S10, the lead orchestr
 - The orchestrator MUST verify with its own eyes that implementations are genuine, dependencies are wired, and no fake ID generators or empty stubs were committed.
 - Only after diff verification does the orchestrator merge the branch and advance to S10.
 
-## Triage Rules
+## Triage Gate (S5)
 
-Fix now:
+In S5, classify every finding from S4 using the fix decision rules defined in `arch-improvement-review`:
+- `fix-now`: Bounded P0/P1/P2 defects with an available verification path -> advance to S6.
+- `log-only`: Style, optional cleanup, or low-value refactors -> record in ledger and exclude from plan.
+- `blocked`: Changes needing product approval, secret handling, or migrations -> halt or escalate.
 
-- P0/P1/P2 defects with concrete user, contract, runtime, security, data, or architecture impact.
-- Missing tests only when they protect a selected fix or risky public contract.
-
-Log only:
-
-- Style, naming, optional refactors, speculative improvements, broad redesigns, and low-value cleanup.
-
-Blocked:
-
-- Destructive or externally visible changes.
-- Credential, secret, data migration, or provider-account changes.
-- Changes that require product or architecture approval.
+If no `fix-now` findings remain, transition directly from S5 to S10 (Ledger Update).
 
 ## Stop Conditions
 
