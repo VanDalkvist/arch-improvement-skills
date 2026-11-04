@@ -41,7 +41,7 @@ Hard rules:
 
 ## Planning Rules
 
-In S6, use `superpowers:writing-plans` to create a cycle plan. Save it to the Superpowers plan location unless local instructions override it:
+In S6, use `superpowers:writing-plans` and `arch-rules-slice-planning` to create a cycle plan. Save it to the Superpowers plan location unless local instructions override it:
 
 ```text
 docs/superpowers/plans/YYYY-MM-DD-arch-improvement-cycle-N.md
@@ -51,10 +51,12 @@ The plan must include:
 
 - Goal for this cycle.
 - Architecture Context Map reference.
+- **Walking Skeleton Invariant (AP-075):** If the cycle introduces a new subsystem, architectural boundary, multi-package layout, or protocol migration, Task 1 MUST BE Slice 0 (Walking Skeleton) — a minimal, end-to-end vertical slice proving the pipeline from production entry point to live storage/execution before any horizontal layering.
+- **Lean Plan Format (Superpowers v7):** Record decisions, interfaces, signatures, test assertions, and spec values. Do NOT write full code transcripts in the plan.
 - Findings selected for `fix-now`.
 - Explicit exclusions for `log-only` and `blocked` findings.
 - One task per bounded fix slice.
-- For every code behavior change: failing test step, expected failure, minimal implementation step, passing test step.
+- For every code behavior change: failing behavioral test step (asserting actual state transition or side-effect, never just a receipt ID - AP-076), expected failure, minimal implementation step, passing test step.
 - For every non-code fix: concrete validation command or inspection check.
 - Ledger and memory update steps at the end.
 
@@ -68,22 +70,35 @@ During S8:
 
 - Run only planned fix slices.
 - If a new defect appears, do not silently expand scope. Add it to the ledger and either return to S6 for a plan revision or leave it `log-only`.
-- Each behavior or bugfix uses `superpowers:test-driven-development` unless impossible; if impossible, record why and what validation replaced it.
+- Each behavior or bugfix uses `superpowers:test-driven-development` with **Assertion Integrity (AP-076)**: test assertions must verify actual execution, dependency method invocation, or state mutations, never synthetic tautologies.
 - Style-only issues remain `log-only` unless they directly block verification or violate an architecture gate.
+- **Context-Preserving Remediation (Resume-Loop):** If a slice or verification cycle fails with actionable findings, do NOT spawn an amnesiac subagent with zero context. Re-dispatch the existing implementer subagent with the structured findings packet, preserving its established working memory of the codebase.
 
 ### Two-Circuit Parallel Verification (S9)
 
 In state S9 (Verify Gate), the orchestrator launches two parallel independent subagents:
 
 1. **Architectural Reviewer** (`arch-rules-implementation-review`):
-   - Verifies architectural boundaries, AP rules compliance, line budgets (AP-019), and test determinism.
+   - Executes the **4 Mandatory Semantic Probes**:
+     1. Dependency Traceability (where injected ports are actually called; zero decorative dependencies - AP-074, AP-076).
+     2. Runtime Completeness (no lingering legacy files keeping old tests green in split-brain).
+     3. Entry Point Wiring (production CLI/daemon entry point actually invokes the new composition root - AP-020, AP-075).
+     4. Anti-Gaming Check (no logic was gutted or replaced with fake ID stubs to cheat line limits - AP-019, AP-076).
 2. **Product Reviewer** (`arch-improvement-product-review`):
-   - Verifies end-to-end user scenario completeness, expectations vs. reality, and absence of UX/CLI blind spots or unhandled states.
+   - Executes **True Black-Box Testing**: interacts exclusively through compiled distribution binaries, CLI processes, or public API endpoints (zero direct imports of internal TS files).
+   - Enforces the **Functional Outcome Invariant**: verifies that the primary happy path produced the actual business deliverable (response generated, state persisted), rejecting mere acknowledgment receipts (`{ status: 'accepted' }`) as P1 False Success.
 
 The S9 gate is passed ONLY when BOTH reviewers issue `VERDICT: PASS`. If either reviewer reports `FAIL`:
 - Findings are triaged (`fix-now`, `log-only`, `blocked`).
 - Unresolved P0/P1/P2 issues return to S8 (or trigger a plan revision in S6). Any open P0, P1, or P2 finding triggers `VERDICT: FAIL` in the review gate.
 - Advancing to S10 (Ledger Update) is blocked until both circuits pass or the failure is explicitly marked `blocked` with user approval.
+
+### Orchestrator Diff Gate (Pre-S10 Invariant)
+
+Before merging a completed branch or advancing from S9 to S10, the lead orchestrator MUST NOT passively rubber-stamp subagent completion markdown ("Postbox Syndrome"):
+- The orchestrator MUST run `git diff origin/main..HEAD --stat` and inspect the core implementation files.
+- The orchestrator MUST verify with its own eyes that implementations are genuine, dependencies are wired, and no fake ID generators or empty stubs were committed.
+- Only after diff verification does the orchestrator merge the branch and advance to S10.
 
 ## Triage Rules
 

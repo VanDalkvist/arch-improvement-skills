@@ -15,11 +15,15 @@ Evaluate the product as a black box: observe what the user or calling agent actu
 
 ```
 DO NOT READ IMPLEMENTATION SOURCE CODE OR GIT DIFF DURING PRODUCT REVIEW.
+INTERACT EXCLUSIVELY THROUGH COMPILED / PRODUCTION SURFACES.
 ```
 
-- When conducting a product review, you are an external user or calling agent.
+- When conducting a product review, you are an external user, downstream consumer, or calling agent.
 - Do not inspect internal files, functions, schemas, or git diffs to see how the code is structured (that is the job of unit tests and architecture review).
-- Interact with the system **exclusively through its public surfaces**: CLI commands, input arguments, environment flags, HTTP endpoints, browser pages, or public tool calls.
+- **Surface Restriction:** Interact with the system **exclusively through its public compiled/packaged surfaces**:
+  - For CLIs/binaries: execute compiled binaries via bash/subprocesses (`node dist/bin/...` or global CLI), NEVER importing internal TypeScript files directly.
+  - For services/servers: communicate over real network sockets, HTTP endpoints, or stdio streams.
+  - For libraries/SDKs: consume strictly through public exported package entry points (`package.json#exports`), never reaching into internal `src/` modules.
 
 ## When To Use
 
@@ -31,8 +35,12 @@ DO NOT READ IMPLEMENTATION SOURCE CODE OR GIT DIFF DURING PRODUCT REVIEW.
 
 Actively execute real commands or interactions across three mandatory journeys:
 
-### 1. Happy Path (Primary Value Journey)
+### 1. Happy Path (Primary Value Journey — Functional Outcome Invariant)
 - Execute the primary intended user flow with realistic, valid inputs.
+- **Functional Outcome Invariant (Anti-Receipt Rule):**
+  - An acknowledgment receipt (e.g. `{ status: "accepted", id: "..." }`, HTTP 202, or "task submitted" banner) **IS NOT A FINISHED HAPPY PATH**.
+  - The journey is complete ONLY when the actual functional deliverable is observed: response streamed/printed, file created, database record persisted, or task outcome verified.
+  - Returning an acknowledgment receipt while the underlying operation was never executed or fails silently is classified as **[P1] False Success / Hollow Acknowledgment (AP-076)**.
 - **Verification checks:**
   - Did the command/flow complete successfully with exit code 0?
   - Is the delivered outcome complete, clear, and directly usable?
