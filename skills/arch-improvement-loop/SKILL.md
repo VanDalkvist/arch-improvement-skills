@@ -41,54 +41,38 @@ Hard rules:
 
 ## Planning Rules
 
-In S6, use `superpowers:writing-plans` and `arch-rules-slice-planning` to create a cycle plan. Save it to the Superpowers plan location unless local instructions override it:
+In S6, delegate plan creation to `superpowers:writing-plans` and `arch-rules-slice-planning`. Save it to the Superpowers plan location unless local instructions override it:
 
 ```text
 docs/superpowers/plans/YYYY-MM-DD-arch-improvement-cycle-N.md
 ```
 
-The plan must include:
-
-- Goal for this cycle.
-- Architecture Context Map reference.
-- **Walking Skeleton Invariant (AP-075):** If the cycle introduces a new subsystem, architectural boundary, multi-package layout, or protocol migration, Task 1 MUST BE Slice 0 (Walking Skeleton) — a minimal, end-to-end vertical slice proving the pipeline from production entry point to live storage/execution before any horizontal layering.
-- **Lean Plan Format (Superpowers v7):** Record decisions, interfaces, signatures, test assertions, and spec values. Do NOT write full code transcripts in the plan.
-- Findings selected for `fix-now`.
-- Explicit exclusions for `log-only` and `blocked` findings.
-- One task per bounded fix slice.
-- For every code behavior change: failing behavioral test step (asserting actual state transition or side-effect, never just a receipt ID - AP-076), expected failure, minimal implementation step, passing test step.
-- For every non-code fix: concrete validation command or inspection check.
-- Ledger and memory update steps at the end.
+The plan artifact must strictly satisfy the contracts defined in `arch-rules-slice-planning`:
+- **Slice 0 Invariant (AP-075):** If the cycle introduces a new subsystem, architectural boundary, multi-package layout, or protocol migration, Task 1 must be Slice 0 (Walking Skeleton) — a minimal, end-to-end vertical slice proving the pipeline before horizontal layering.
+- **Lean Plan Format:** Decisions, interfaces, signatures, spec values, and test assertions (no whole-code transcripts).
+- **Behavioral Assertions (AP-076):** Failing tests must assert actual state changes or dependency calls, not empty receipt envelopes.
+- Bounded fix slices covering `fix-now` findings, explicit exclusions for `log-only`/`blocked`, and ledger/memory update steps.
 
 Do not execute S8 until S7 has critically reviewed the saved plan.
 
 ## Execution Rules
 
-In S7/S8, execute the saved plan with `superpowers:executing-plans` by default. If the active environment and user instruction explicitly permit subagents, `superpowers:subagent-driven-development` may replace inline execution, but the state machine and ledger requirements still apply.
+In S7/S8, delegate execution to `arch-improvement-fix` (supported by `superpowers:executing-plans` or `superpowers:subagent-driven-development`).
 
-During S8:
-
-- Run only planned fix slices.
-- If a new defect appears, do not silently expand scope. Add it to the ledger and either return to S6 for a plan revision or leave it `log-only`.
-- Each behavior or bugfix uses `superpowers:test-driven-development` with **Assertion Integrity (AP-076)**: test assertions must verify actual execution, dependency method invocation, or state mutations, never synthetic tautologies.
-- Style-only issues remain `log-only` unless they directly block verification or violate an architecture gate.
-- **Context-Preserving Remediation (Resume-Loop):** If a slice or verification cycle fails with actionable findings, do NOT spawn an amnesiac subagent with zero context. Re-dispatch the existing implementer subagent with the structured findings packet, preserving its established working memory of the codebase.
+The executor must strictly follow the execution standards in `arch-improvement-fix`:
+- Execute only planned fix slices.
+- Follow TDD with **Assertion Integrity (AP-076)**: test assertions must verify actual execution and state changes, rejecting vacuous stubs.
+- **Context-Preserving Remediation (Resume-Loop):** When resolving review findings, re-dispatch the existing implementer subagent with the structured findings packet to preserve accumulated working context.
+- Style-only issues remain `log-only`.
 
 ### Two-Circuit Parallel Verification (S9)
 
-In state S9 (Verify Gate), the orchestrator launches two parallel independent subagents:
+In state S9 (Verify Gate), the orchestrator launches two parallel independent verification circuits:
 
-1. **Architectural Reviewer** (`arch-rules-implementation-review`):
-   - Executes the **4 Mandatory Semantic Probes**:
-     1. Dependency Traceability (where injected ports are actually called; zero decorative dependencies - AP-074, AP-076).
-     2. Runtime Completeness (no lingering legacy files keeping old tests green in split-brain).
-     3. Entry Point Wiring (production CLI/daemon entry point actually invokes the new composition root - AP-020, AP-075).
-     4. Anti-Gaming Check (no logic was gutted or replaced with fake ID stubs to cheat line limits - AP-019, AP-076).
-2. **Product Reviewer** (`arch-improvement-product-review`):
-   - Executes **True Black-Box Testing**: interacts exclusively through compiled distribution binaries, CLI processes, or public API endpoints (zero direct imports of internal TS files).
-   - Enforces the **Functional Outcome Invariant**: verifies that the primary happy path produced the actual business deliverable (response generated, state persisted), rejecting mere acknowledgment receipts (`{ status: 'accepted' }`) as P1 False Success.
+1. **Architectural Reviewer:** Dispatched with `arch-rules-implementation-review` (evaluates architecture boundaries, AP rules, and the 4 Semantic Probes: Dependency Traceability, Runtime Completeness, Entry Point Wiring, and Anti-Gaming).
+2. **Product Reviewer:** Dispatched with `arch-improvement-product-review` (evaluates real user journeys as a true black box on compiled surfaces, enforcing the Functional Outcome Invariant against hollow acknowledgment envelopes).
 
-The S9 gate is passed ONLY when BOTH reviewers issue `VERDICT: PASS`. If either reviewer reports `FAIL`:
+The S9 gate is passed ONLY when BOTH reviewers produce their required verification artifacts with `VERDICT: PASS`. If either reviewer reports `FAIL`:
 - Findings are triaged (`fix-now`, `log-only`, `blocked`).
 - Unresolved P0/P1/P2 issues return to S8 (or trigger a plan revision in S6). Any open P0, P1, or P2 finding triggers `VERDICT: FAIL` in the review gate.
 - Advancing to S10 (Ledger Update) is blocked until both circuits pass or the failure is explicitly marked `blocked` with user approval.
