@@ -21,6 +21,12 @@ Review against:
 - Error handling, config validation, observability, and operability.
 - Tests that are missing around changed or risky behavior.
 
+## Technical failure evidence gate
+
+For each technical failure, establish the cause before recommending a repair. Use `superpowers:systematic-debugging` where available, following project policy. In dependency/integration failures resolve the actual version, platform and provider; search public upstream documentation, issue trackers/discussions, release notes and pinned source/tests for the exact sanitized symptom. Apply any project rule requiring this search for every failure. Record source URLs, observed evidence, a root-cause hypothesis and the smallest discriminating reproduction in the existing finding/plan/ledger. If search or the runtime is unavailable, state that limitation and distinguish verified local evidence from hypotheses. Protect secrets/private payloads in search and repros.
+
+Prefer the supported native path; demonstrate a missing capability before proposing an adapter, wrapper or fallback. Use the appropriate upstream skill/reference for the affected technology. Keep domain and integration ownership explicit. Contain urgent harm first; do not repeat uncertain side effects. Return evidence to S5/S6 before broadening scope.
+
 ## Finding Format
 
 ```markdown
