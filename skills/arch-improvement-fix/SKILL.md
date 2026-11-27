@@ -20,6 +20,8 @@ Before editing:
 
 ## Fix Flow
 
+For every new technical failure, including verification failures, apply the technical failure evidence gate in `arch-improvement-review` before a further fix or rerun. Use upstream-first diagnosis and `superpowers:systematic-debugging` where available; record the result in the existing plan/ledger. Re-enter triage/planning if cause, scope or ownership changes. Preserve the original failure and verify the smallest real native reproduction before a full run.
+
 1. Convert each fix-now finding into a small slice with `arch-rules-slice-planning`.
 2. For behavior changes and bugfixes, use `superpowers:test-driven-development` with **Assertion Integrity (AP-076)**:
    - Write or update the smallest behavioral test that exposes the problem.
