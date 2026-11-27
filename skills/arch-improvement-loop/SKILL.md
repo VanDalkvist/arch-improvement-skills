@@ -20,6 +20,7 @@ Hard rules:
 - No fix execution outside the plan, except to unblock a verification command; log the exception.
 - No state transition without producing that state's required artifact.
 - The orchestrator only routes states. Narrow skills do the work.
+- Technical failures in S4/S8/S9 route through `arch-improvement-review`'s evidence gate; use `arch-improvement-fix` for bounded remediation, re-enter triage/planning when scope changes, and retain source-linked evidence in existing artifacts. No new cycle state.
 
 ## State Machine
 
