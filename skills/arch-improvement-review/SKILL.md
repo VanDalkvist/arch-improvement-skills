@@ -29,17 +29,7 @@ Prefer the supported native path; demonstrate a missing capability before propos
 
 ## Resource regression evidence gate
 
-For Vanya Arc Cloudflare D1 changes or live operations, retrieve and apply [D1-Q01 — shared quota policy](https://github.com/VanDalkvist/cloudflare-deploy/blob/main/docs/d1-quota-policy.md) before the economic evidence gate and before any bounded provider probe. Use its current account headroom, reserve and stop rules, including all prerequisites and concurrent workloads. Keep project-neutral review rules unchanged.
-
-Trigger this gate for changes to metered I/O, SQL/query plans, indexes, schemas, triggers/views, serialization, batch admission, retries or a caller's workload shape. A prior cost receipt becomes historical evidence for the affected changed path.
-
-- Identify the useful unit of work and all prerequisites, including cold start, first publication, resumed and no-op/replayed work; a small result limit may admit a large prerequisite. Estimate the full effect before running it.
-- On the exact schema and production-representative skew/scale, verify semantic equivalence, inspect query plans and measure work at two or more cardinalities when scaling is at risk. Add a narrowly scoped regression that catches the observed failure. Include triggers and nested operations; avoid treating a green correctness suite or faster elapsed time as cost proof.
-- Define the expected provider metrics and an operation budget before cloud execution. Use provider Insights/observability to diagnose existing usage without replaying expensive requests. Run one bounded probe only when local evidence and the remaining account budget justify it. Record actual rows/requests/bytes/tokens as appropriate, then scale deliberately. A response-based cap is a soft stop; an in-flight operation and other clients can exceed it. Stop subsequent effects on exceeded budget, quota, missing cost evidence or ambiguous outcome; preserve durable state and reconcile.
-- Check native dependency/configuration preflight before costly capture. Preserve source-owned safe diagnostic codes (including digits), stage, provider status/category and reconciliation state through public CLI/API boundaries. Exercise the actual error propagation.
-- Record exact revision, scope and residual evidence gaps. Mark missing cost or native verification as NOT_RUN/NOT_VERIFIED; do not infer current success from a historical test count. Use targeted checks, no blanket acceptance loop or speculative shared infrastructure.
-
-Learning source: [Ferma INC-D1-002 postmortem](https://github.com/VanDalkvist/ferma/blob/main/docs/arch-improvement/2026-12-03-inc-d1-002-learning.md). For Cloudflare consult [resource economy](https://github.com/VanDalkvist/cloudflare-deploy/blob/main/docs/resource-economy.md).
+For changes affecting resource consumption, apply the relevant architecture rules from the Architecture Context Map and the target project's operating contract. Require fresh, risk-proportionate evidence for the changed path before accepting a fix or scaling expensive operations. Record observed costs, verification scope and unresolved evidence gaps in the existing finding or ledger. Preserve the established failure and reconciliation contracts.
 
 ## Finding Format
 
