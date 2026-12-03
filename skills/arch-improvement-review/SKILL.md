@@ -29,6 +29,8 @@ Prefer the supported native path; demonstrate a missing capability before propos
 
 ## Resource regression evidence gate
 
+For Vanya Arc Cloudflare D1 changes or live operations, retrieve and apply [D1-Q01 — shared quota policy](https://github.com/VanDalkvist/cloudflare-deploy/blob/main/docs/d1-quota-policy.md) before the economic evidence gate and before any bounded provider probe. Use its current account headroom, reserve and stop rules, including all prerequisites and concurrent workloads. Keep project-neutral review rules unchanged.
+
 Trigger this gate for changes to metered I/O, SQL/query plans, indexes, schemas, triggers/views, serialization, batch admission, retries or a caller's workload shape. A prior cost receipt becomes historical evidence for the affected changed path.
 
 - Identify the useful unit of work and all prerequisites, including cold start, first publication, resumed and no-op/replayed work; a small result limit may admit a large prerequisite. Estimate the full effect before running it.
