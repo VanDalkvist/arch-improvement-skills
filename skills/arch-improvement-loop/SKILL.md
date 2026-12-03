@@ -29,7 +29,8 @@ Hard rules:
 | S0 Bootstrap | `superpowers:using-superpowers`, local project instructions | Repo root, branch, dirty worktree notes | S1 |
 | S1 Memory Load | `arch-improvement-memory` | Active memory lessons or `none` | S2 |
 | S2 Orientation | `arch-improvement-orientation`, `arch-rules-context` | Architecture Context Map | S3 |
-| S3 Brainstorm | `superpowers:brainstorming` | Approved design from user (hard-gate) | S4 |
+| S3 Brainstorm | `superpowers:brainstorming` | Approved design from user (hard-gate) | S3a |
+| S3a Legacy Discovery | `arch-improvement-legacy-discovery` | Bounded candidate packet or explicit SKIPPED/NOT_RUN | S4 |
 | S4 Review | `arch-improvement-review`, `arch-rules-implementation-review` | Severity-ranked findings | S5 |
 | S5 Triage Gate | `arch-improvement-review`, `arch-improvement-ledger` | `fix-now`, `log-only`, `blocked` decisions | S6 if fix-now exists; S10 if none |
 | S6 Plan Write | `superpowers:writing-plans`, `arch-rules-slice-planning` | Saved Superpowers plan with checkbox steps | S7 |

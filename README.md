@@ -26,6 +26,7 @@
 - `arch-improvement-loop` - тонкий orchestrator/state machine цикла.
 - `arch-improvement-memory` - project-local память повторяющихся уроков.
 - `arch-improvement-orientation` - поиск настоящего repo root, source of truth, active paths и test surface.
+- `arch-improvement-legacy-discovery` - ограниченный поиск мёртвого кода и лишних зависимостей; отдельный read-only инструмент.
 - `arch-improvement-review` - severity-ranked review с разделением `fix-now`, `log-only`, `blocked`.
 - `arch-improvement-fix` - bounded repair через TDD и architecture gates.
 - `arch-improvement-product-review` - независимое продуктовое ревью пользовательского сценария, ожиданий vs реальности и полноты UX/CLI состояний.
@@ -58,6 +59,7 @@
 | S1 Memory Load | прочитать project-local memory |
 | S2 Orientation | найти source of truth и собрать Architecture Context Map |
 | S3 Brainstorm | согласовать и подтвердить дизайн с пользователем (hard-gate) |
+| S3a Legacy Discovery | до трёх кандидатов на удаление или явный SKIPPED/NOT_RUN |
 | S4 Review | найти реальные defects и risks |
 | S5 Triage Gate | решить `fix-now`, `log-only`, `blocked` |
 | S6 Plan Write | сохранить Superpowers plan |
