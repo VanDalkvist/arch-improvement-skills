@@ -1,6 +1,6 @@
 # Arch Improvement Skills
 
-**Версия workflow: 1.0.0** — [VERSION](VERSION) · [CHANGELOG](CHANGELOG.md).
+**Версия workflow: 2.0.0** — [VERSION](VERSION) · [CHANGELOG](CHANGELOG.md).
 
 Навыки для агентов, которые запускают архитектурно-осмысленный цикл улучшения репозитория: review -> plan -> fix -> verify -> learn.
 
@@ -29,6 +29,7 @@
 - `arch-improvement-memory` - project-local память повторяющихся уроков.
 - `arch-improvement-orientation` - поиск настоящего repo root, source of truth, active paths и test surface.
 - `arch-improvement-legacy-discovery` - ограниченный поиск мёртвого кода и лишних зависимостей; отдельный read-only инструмент.
+- `arch-improvement-scope-filter` - самостоятельная методика Парето и пяти шагов; обязательный вызов S5 перед финальным планом.
 - `arch-improvement-review` - severity-ranked review с разделением `fix-now`, `log-only`, `blocked`.
 - `arch-improvement-fix` - bounded repair через TDD и architecture gates.
 - `arch-improvement-product-review` - независимое продуктовое ревью пользовательского сценария, ожиданий vs реальности и полноты UX/CLI состояний.
@@ -63,7 +64,7 @@
 | S3 Intent & Research | уточнить замысел, исследовать применимые вопросы, финализировать карту; approval по полномочиям проекта |
 | S3a Legacy Discovery | до трёх кандидатов на удаление или явный SKIPPED/NOT_RUN |
 | S4 Review | найти реальные defects и risks |
-| S5 Triage & Scope Filter | `fix-now`, `log-only`, `blocked`; Парето, проверка требований, удаление лишнего, упрощение, ускорение, автоматизация; review-only → S10 |
+| S5 Triage & Scope Filter | Обязательный `arch-improvement-scope-filter`; Scope Decision; READY → S6; REVIEW_ONLY / NO_SELECTED_FIXES → S10; BLOCKED → S11 |
 | S6 Plan Write | сохранить Superpowers plan |
 | S7 Plan Review | критически проверить план до исполнения |
 | S8 Execute Fix Slice | чинить только planned slices |

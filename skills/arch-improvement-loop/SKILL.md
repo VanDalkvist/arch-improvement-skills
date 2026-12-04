@@ -5,7 +5,7 @@ description: "Use when asked to repeatedly review and improve an existing codeba
 
 # Arch Improvement Loop
 
-Workflow contract: 1.0.0. Version source: repository `VERSION`.
+Workflow contract: 2.0.0. Version source: repository `VERSION`.
 
 ## Purpose
 
@@ -36,11 +36,11 @@ Hard rules:
 | S3 Intent & Research | `superpowers:brainstorming` when applicable, relevant research, `arch-rules-context` | Established intent and finalized Architecture Context Map; approval only when required by applicable policy | S3a |
 | S3a Legacy Discovery | `arch-improvement-legacy-discovery` | Bounded candidate packet or explicit SKIPPED/NOT_RUN | S4 |
 | S4 Review | `arch-improvement-review`, `arch-rules-implementation-review` | Severity-ranked findings | S5 |
-| S5 Triage & Scope Filter | `arch-improvement-review`, `arch-improvement-ledger` | `fix-now`, `log-only`, `blocked` decisions; Pareto and five-step scope reduction | S6 if authorized fix-now exists; S10 for review-only or no selected fixes |
+| S5 Triage & Scope Filter | `arch-improvement-review`, `arch-improvement-scope-filter` (MUST), `arch-improvement-ledger` | Triage and Scope Decision | S6 only with READY; S10 for REVIEW_ONLY / NO_SELECTED_FIXES; S11 if BLOCKED |
 | S6 Plan Write | `superpowers:writing-plans`, `arch-rules-slice-planning` | Saved Superpowers plan with checkbox steps | S7 |
-| S7 Plan Review | `arch-rules-slice-planning`, `superpowers:writing-plans` | Critical review of the plan before execution | S8 if plan is sound; S6 if plan has gaps; S11 if blocked |
+| S7 Plan Review | `arch-rules-slice-planning`, `superpowers:writing-plans` | Critical review of the plan before execution | S8 if plan is sound; S6 for plan gaps within approved scope; S5 if scope changes; S11 if blocked |
 | S8 Execute Fix Slice | `arch-improvement-fix`, `superpowers:test-driven-development` | Red/green evidence or documented non-code validation | S9 per slice; S8 for next slice |
-| S9 Verify Gate | `superpowers:verification-before-completion`, `arch-rules-implementation-review`, `arch-improvement-product-review` | Fresh verification evidence (dual-circuit PASS) | S10 if all selected fixes verified; S8 if a planned slice remains; S11 if blocked |
+| S9 Verify Gate | `superpowers:verification-before-completion`, `arch-rules-implementation-review`, `arch-improvement-product-review` | Fresh verification evidence (dual-circuit PASS) | S10 if all selected fixes verified; S8 if a planned slice remains; S5 if scope changes; S11 if blocked |
 | S10 Ledger Update | `arch-improvement-ledger` | Cycle section in markdown ledger | S11 |
 | S11 Learn Gate | `arch-improvement-memory` | New memory entry or explicit `no durable lesson` | S1 for another cycle; S12 to stop |
 | S12 Stop | `arch-improvement-ledger` | Final summary with ledger path | terminal |
@@ -83,7 +83,7 @@ In state S9 (Verify Gate), the orchestrator launches two parallel independent ve
 
 The S9 gate is passed ONLY when BOTH reviewers produce their required verification artifacts with `VERDICT: PASS`. If either reviewer reports `FAIL`:
 - Findings are triaged (`fix-now`, `log-only`, `blocked`).
-- Unresolved P0/P1/P2 issues return to S8 (or trigger a plan revision in S6). Any open P0, P1, or P2 finding triggers `VERDICT: FAIL` in the review gate.
+- Unresolved P0/P1/P2 issues return to S8 within the verified scope, to S6 for a plan revision within that scope, or to S5 when scope changes. Any open P0, P1, or P2 finding triggers `VERDICT: FAIL` in the review gate.
 - Advancing to S10 (Ledger Update) is blocked until both circuits pass or the failure is explicitly marked `blocked` with user approval.
 
 ### Orchestrator Evidence Gate (Pre-S10 Invariant)
@@ -97,15 +97,7 @@ In S5, classify every finding from S4 using the fix decision rules defined in `a
 - `log-only`: Style, optional cleanup, or low-value refactors -> record in ledger and exclude from plan.
 - `blocked`: Changes needing product approval, secret handling, or migrations -> halt or escalate.
 
-Before S6, challenge the proposed scope using Pareto and the five-step engineering filter:
-1. Pareto: identify the few changes with the strongest observed impact on the actual outcome, risk or repeated friction. No fixed 80/20 quota or fabricated scoring.
-2. Challenge requirements and ownership: verify each requirement and its source.
-3. Delete optional steps, dependencies and proposed abstractions that lack a demonstrated job.
-4. Simplify the remaining design.
-5. Accelerate the shortest verifiable path.
-6. Automate only justified repeated or otherwise impractical work after simplification.
-
-Keep this as a compact decision in the existing triage artifact. Preserve applicable critical invariants, safety, data integrity, real contracts and necessary verification. Open defects retain their severity and explicit disposition; scope reduction cannot turn an unresolved applicable blocker into PASS. If requirements change, refresh the same Architecture Context Map before planning. Review-only scope exits to S10 with findings, without executing fixes; if no authorized `fix-now` findings remain, transition directly to S10.
+After preliminary triage, MUST load and invoke [arch-improvement-scope-filter](../arch-improvement-scope-filter/SKILL.md) from the same resolved workflow revision. Pass established intent, finalized Architecture Context Map, findings/triage and authorization. Require its Scope Decision in the existing triage artifact. Missing skill, unreadable source, missing decision or BLOCKED status blocks S6; record the exact gap. S6 consumes a READY decision only. REVIEW_ONLY / NO_SELECTED_FIXES route to S10. Material changes to requirements or selected scope invalidate the decision; return to S5 (refresh the architecture context when affected). The scope-filter skill owns the selection method; the loop owns dispatch, artifact presence and allowed transitions.
 
 ## Stop Conditions
 
