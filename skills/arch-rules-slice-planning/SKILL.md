@@ -19,6 +19,10 @@ Convert architecture intent into implementation slices that preserve boundaries.
 
 Use the finalized Architecture Context Map from `arch-rules-context`, including baseline version/revision, applicability decisions and rule locators. Read selected canonical rule bodies and verification criteria at that exact revision. Return to `arch-rules-context` on material scope/stage change or unresolved reference; never infer rules from numeric ranges, titles or tags. For archived explicit references follow the context skill's status/migration contract. A generated index is discovery metadata; requirements live in canonical bodies.
 
+## Decision-driven planning
+
+Use the context map's decision/evidence view if present. Group the applicable canonical rules by the slice's real choices and boundaries, even when their catalog modules differ. Carry design constraints and expected review evidence into the saved plan; identify evidence required before implementation. Where an applicable rule has no assigned decision or evidence group, resolve its role with the context skill. Keep phase views compact and reference AP IDs rather than repeat rule bodies. Do not use phase membership to exclude a requirement.
+
 ## Planning Method
 
 1. Use the finalized context map to identify the changed capabilities, boundaries, risks and applicable canonical rules. Translate each material rule into a concrete design decision and a check of the relevant behavior. Cite the rule ID and source revision; obtain requirement details from its canonical body.
@@ -33,7 +37,7 @@ Use the finalized Architecture Context Map from `arch-rules-context`, including 
 ```markdown
 ### Slice N: <behavior / vertical capability>
 - Boundary: <layer/component>
-- AP gates: AP-...
+- AP gates: AP-... (decision/constraint and intended evidence for this slice)
 - Evidence before change: <behavioral red test or concrete non-code inspection>
 - Implementation: <smallest complete path satisfying applicable gates>
 - Verification: <observable outcome and evidence required by selected rules>

@@ -1,6 +1,6 @@
 # Arch Loop
 
-**Версия workflow: 3.0.0** — [VERSION](VERSION) · [CHANGELOG](CHANGELOG.md).
+**Версия workflow: 3.1.0** — [VERSION](VERSION) · [CHANGELOG](CHANGELOG.md).
 
 Навыки для агентов, которые запускают архитектурно-осмысленный цикл улучшения репозитория: review -> plan -> fix -> verify -> learn.
 
@@ -37,6 +37,8 @@
 - `arch-rules-context` — определение применимости выбранного baseline и Architecture Context Map.
 - `arch-rules-slice-planning` — применение правил к плану и срезам.
 - `arch-rules-implementation-review` — архитектурное ревью по применимым правилам.
+
+Контекст использует смысловые условия применимости (`appliesWhen`) и тип знания (`kind`), когда они присутствуют в закреплённом каталоге. Для конкретной задачи формирует компактные представления решений, срезов, ограничений реализации и доказательств ревью. Эти представления ссылаются на один Architecture Context Map; правила остаются независимыми от стадий workflow.
 
 Все 12 скиллов поставляются из одного репозитория. Context, Slice Planning и Implementation Review допускают самостоятельный вызов по своему контракту. Для полного цикла обязательна точка входа `arch-improvement-loop`.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0 — 2026-12-05
+
+- Context consumes semantic applicability and knowledge kind metadata when available and derives task-specific decision/evidence views. Planning and implementation review use the same pinned rule map and phase-relevant canonical bodies. No duplicated rule authority, new mandatory artifact, stage/state coupling, or change to the fourteen transition rows. Existing 1.x catalog readers remain supported.
+
 ## 3.0.0 — 2026-12-05
 
 - Rename the distribution repository to Arch Loop and consolidate the three architecture-rule application skills from their last standalone 1.0.1 revision `ba8eb42a7fe6a677ac1f3be7c30cf50b9d54f048`. The full package now contains twelve independently callable skills under their existing IDs. One source revision and installation; the selected architecture policy stays external. State graph and skill contracts unchanged. Old separate distribution is superseded.

@@ -20,7 +20,7 @@ Create a small architecture context map before planning or coding. Do not copy t
 
 1. Resolve the chosen baseline to a fixed source revision; for a repository use its exact Git SHA and VERSION, for a local snapshot its verified revision. Read `policy.md`, `catalog.json`, and `index.json` from the same revision. Follow any explicitly declared equivalent public contract; use the legacy complete monolith only when the project explicitly pins that historical baseline. A generated navigation-only `arch-rules.md` is never a full baseline. If a project points to that navigation path, resolve the sibling catalog at the same revision.
 2. Verify catalog/schema version, index version, module ownership, complete issued ID range, reserved records and unique identities. If metadata is inconsistent or a required source/body is missing, block the dependent gate; do not fall back to stale text.
-3. Inspect metadata for every active AP. Classify applicability per rule using actual surface, intent, risks and technology. Module/applicability/facets are discovery hints, not exclusion predicates. Read full canonical bodies of all included or unresolved rules, including above-stage rules relevant to transitions. The stage is an obligation threshold; guidelines remain recommendations. Real data/security/external commitments must be evaluated regardless of stage. Record explicit reasons for exclusions. Resolve unknown applicability before final map approval.
+3. Inspect metadata for every active AP. Classify applicability per rule using actual surface, intent, risks and technology. Use `appliesWhen` (when present) to connect the actual engineering situation to the rule; `kind` identifies its primary knowledge type. Module, applicability, facets, kind and appliesWhen are discovery hints, not exclusion predicates. A technology preference may matter when choosing a stack; a technology practice matters when the affected technology is actually used. Preserve canonical conditions and defaults. For pinned catalogs without these fields, derive the situation from the canonical rule bodies where uncertain. Read full canonical bodies of all included or unresolved rules, including above-stage rules relevant to transitions. The stage is an obligation threshold; guidelines remain recommendations. Real data/security/external commitments must be evaluated regardless of stage. Record explicit reasons for exclusions. Resolve unknown applicability before final map approval.
 4. For explicitly cited archived IDs, load the full archived text at the same revision, record status, reason and successors; never auto-substitute successors or mark an existing local obligation satisfied. If a local policy still requires an archived AP, settle the conflict/migration before planning. Reserved/unknown IDs are reported explicitly; unknown IDs block the dependent gate.
 5. Context owns rule resolution. Canonical rule bodies own normative meaning, applicability conditions, priority and verification criteria; skills own the method of applying them. An AP-ID cited as an example does not create a new obligation. Planning/review consume the finalized Architecture Context Map with exact source revision and rule locators, load the required canonical bodies at that revision, and return to this skill on material scope/stage/applicability change. Reuse the same map and revision. A remote agent can read JSON and Markdown via its available file reader; local Node CLI is optional. No requirement to install a new runtime.
 
@@ -42,6 +42,19 @@ Create a small architecture context map before planning or coding. Do not copy t
    - Open implementation decisions that must be settled in the plan.
 5. Update the provisional map after intent/research; settle material open decisions before plan writing. If a proposed direction violates a `critical` AP rule, stop and call out the architecture conflict before planning implementation.
 
+## Decision and evidence view
+
+For the current task, group applicable rules by the actual engineering decisions and affected boundaries, regardless of catalog module. Maintain one applicability decision per AP-ID and one canonical source revision. Use the selected canonical bodies to derive a compact view:
+
+- Design/context: choices to settle now, governing AP-IDs, constraints and tradeoffs.
+- Planning: affected slice/contract, AP-IDs and evidence that must be designed before execution.
+- Implementation: changed boundary, AP-IDs and the concrete constraints to carry into the slice.
+- Review: expected evidence, affected outcome and AP-IDs needed to assess it.
+
+A rule may appear in multiple views. These views are task-specific projections of the same context map; maturity stage, priority and applicability remain independent. Use existing project artifacts, no new mandatory document or duplicate body text. Include only decision groups that matter in the task. Keep applicable unresolved evidence obligations visible until verified or explicitly dispositioned under the project policy. Refresh affected groups when scope or applicability changes. At each phase load the canonical bodies relevant to that phase; a missing view entry never waives an applicable requirement.
+
+Example: for a durable remote-persistence command, derive a group around atomic write, replay and subsequent delivery, and carry the chosen transactional boundary into the plan; review observed write/replay/delivery and I/O evidence. The actual applicable rules and their priority/stage come from the pinned baseline, not this example.
+
 ## Output Shape
 
 ```markdown
@@ -57,6 +70,7 @@ Architecture Context Map
 - Not applicable: AP-... because ...
 - Deviations: none | ...
 - Plan decisions still open: ...
+- Decision/evidence view (as relevant): design -> AP IDs and decisions; plan -> AP IDs and slice evidence; implementation -> AP IDs and affected constraints; review -> AP IDs and expected evidence
 ```
 
 ## Common Mistakes

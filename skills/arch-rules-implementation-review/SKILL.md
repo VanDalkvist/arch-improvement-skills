@@ -19,6 +19,10 @@ Review implementation against the architecture baseline, not just tests. Lead wi
 
 Consume the finalized Architecture Context Map from `arch-rules-context` at its exact baseline version and revision. Load full canonical text for applicable review gates, including affected new boundaries; return to context on scope/stage changes or missing/unresolved rule references. The probes below are review techniques; their example IDs do not activate rules by themselves. Apply archive/reserved/unknown handling via the context skill, preserve explicitly required local obligations, and never claim PASS from a catalog label or successor alone.
 
+## Decision-driven review
+
+Use the context map and the reviewed plan's expected evidence to trace the actual change. Read the applicable canonical bodies for the affected boundary and outcome. Group findings and evidence by real decision/behavior, linking all relevant AP IDs across topics. Consider every applicable requirement whose obligation is affected, including newly discovered boundaries; refresh context on material scope change. The phase view is a navigation aid and does not confer PASS or remove a gate. Record only findings with a meaningful consequence, plus explicit unresolved evidence or applicable deviations. Review-only tasks can derive their own evidence view without inventing a plan.
+
 ## Review Method
 
 Use the applicable canonical requirements and their verification criteria as the authority. Review probes guide investigation; they do not supply additional normative requirements, thresholds, or severity. A finding needs a concrete impact, source evidence and applicable rule/contract. Evaluate only relevant surfaces.
