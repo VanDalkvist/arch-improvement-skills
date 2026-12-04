@@ -18,7 +18,7 @@ Prevent reviews and fixes from drifting into the wrong repo, stale docs, or gene
    - Prefer project-pinned architecture docs and project-owned rules.
    - Then locate a pinned `arch-rules` copy or use the upstream `arch-rules` baseline named by project policy.
    - If only a public upstream exists, use it as a baseline and record that assumption.
-5. Build an Architecture Context Map with `arch-rules-context`.
+5. Build a provisional Architecture Context Map with `arch-rules-context`; finalize it after intent clarification/research or against an already established review scope.
 6. Identify verification surfaces: unit tests, integration tests, lint/typecheck/build, manual smoke checks, logs, local services, or provider contracts.
 7. Record blockers and assumptions in the ledger before deeper review.
 

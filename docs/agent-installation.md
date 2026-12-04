@@ -45,7 +45,7 @@ Install them from https://github.com/VanDalkvist/arch-rules-skills before instal
 
 The target project must provide or point to an architecture-rules baseline. If it does not, use the default public baseline documented by `arch-rules-skills`: https://github.com/ai-meatbags/arch-rules
 
-Before running `arch-improvement-loop`, resolve a readable baseline and produce an Architecture Context Map with `arch-rules-context`.
+Before running `arch-improvement-loop`, resolve a readable baseline and ensure `arch-rules-context` supports preflight and finalization. S2 produces the provisional map; S3 finalizes it after intent/research. Record the installed source revision and workflow VERSION.
 
 Fail fast if any dependency is missing:
 

@@ -5,6 +5,8 @@ description: "Use when asked to repeatedly review and improve an existing codeba
 
 # Arch Improvement Loop
 
+Workflow contract: 1.0.0. Version source: repository `VERSION`.
+
 ## Purpose
 
 Run a bounded review -> fix -> verify -> learn cycle for any repository. This is a thin orchestrator; delegate real work to the narrower skills below instead of expanding this skill into a god-skill.
@@ -19,6 +21,8 @@ Hard rules:
 - No plan before memory, orientation, and architecture context are loaded.
 - No fix execution outside the plan, except to unblock a verification command; log the exception.
 - No state transition without producing that state's required artifact.
+- Repository integration, version-control strategy, release, and activation belong to the target project's operating contract. This loop supplies scoped verification evidence and does not prescribe delivery mechanics.
+- Use an explicitly authorized scope. Clarify material ambiguity; request approval only when the applicable operating contract or authorization requires it. For a settled task, record the existing intent.
 - The orchestrator only routes states. Narrow skills do the work.
 - Technical failures in S4/S8/S9 route through `arch-improvement-review`'s evidence gate; use `arch-improvement-fix` for bounded remediation, re-enter triage/planning when scope changes, and retain source-linked evidence in existing artifacts. No new cycle state.
 
@@ -26,13 +30,13 @@ Hard rules:
 
 | State | Required skills | Required artifact | Allowed next states |
 | --- | --- | --- | --- |
-| S0 Bootstrap | `superpowers:using-superpowers`, local project instructions | Repo root, branch, dirty worktree notes | S1 |
+| S0 Bootstrap | `superpowers:using-superpowers`, local project instructions | Target root, source revision and existing changes | S1 |
 | S1 Memory Load | `arch-improvement-memory` | Active memory lessons or `none` | S2 |
-| S2 Orientation | `arch-improvement-orientation`, `arch-rules-context` | Architecture Context Map | S3 |
-| S3 Brainstorm | `superpowers:brainstorming` | Approved design from user (hard-gate) | S3a |
+| S2 Orientation | `arch-improvement-orientation`, `arch-rules-context` | Provisional Architecture Context Map with hard constraints | S3 |
+| S3 Intent & Research | `superpowers:brainstorming` when applicable, relevant research, `arch-rules-context` | Established intent and finalized Architecture Context Map; approval only when required by applicable policy | S3a |
 | S3a Legacy Discovery | `arch-improvement-legacy-discovery` | Bounded candidate packet or explicit SKIPPED/NOT_RUN | S4 |
 | S4 Review | `arch-improvement-review`, `arch-rules-implementation-review` | Severity-ranked findings | S5 |
-| S5 Triage Gate | `arch-improvement-review`, `arch-improvement-ledger` | `fix-now`, `log-only`, `blocked` decisions | S6 if fix-now exists; S10 if none |
+| S5 Triage & Scope Filter | `arch-improvement-review`, `arch-improvement-ledger` | `fix-now`, `log-only`, `blocked` decisions; Pareto and five-step scope reduction | S6 if authorized fix-now exists; S10 for review-only or no selected fixes |
 | S6 Plan Write | `superpowers:writing-plans`, `arch-rules-slice-planning` | Saved Superpowers plan with checkbox steps | S7 |
 | S7 Plan Review | `arch-rules-slice-planning`, `superpowers:writing-plans` | Critical review of the plan before execution | S8 if plan is sound; S6 if plan has gaps; S11 if blocked |
 | S8 Execute Fix Slice | `arch-improvement-fix`, `superpowers:test-driven-development` | Red/green evidence or documented non-code validation | S9 per slice; S8 for next slice |
@@ -41,7 +45,10 @@ Hard rules:
 | S11 Learn Gate | `arch-improvement-memory` | New memory entry or explicit `no durable lesson` | S1 for another cycle; S12 to stop |
 | S12 Stop | `arch-improvement-ledger` | Final summary with ledger path | terminal |
 
-## Planning Rules
+## Context and Planning Rules
+
+S2 loads constraints before design. S3 settles intent and research, then finalizes the same context map before review/planning. For an already established review-only task, record the review scope and finalize the map directly. Use the applicable clarification workflow or project-authorized equivalent; do not add an approval requirement solely because a generic template contains one. If the selected workflow requires approval beyond available authorization, stop or use a permitted equivalent.
+
 
 In S6, delegate plan creation to `superpowers:writing-plans` and `arch-rules-slice-planning`. Save it to the Superpowers plan location unless local instructions override it:
 
@@ -79,12 +86,9 @@ The S9 gate is passed ONLY when BOTH reviewers produce their required verificati
 - Unresolved P0/P1/P2 issues return to S8 (or trigger a plan revision in S6). Any open P0, P1, or P2 finding triggers `VERDICT: FAIL` in the review gate.
 - Advancing to S10 (Ledger Update) is blocked until both circuits pass or the failure is explicitly marked `blocked` with user approval.
 
-### Orchestrator Diff Gate (Pre-S10 Invariant)
+### Orchestrator Evidence Gate (Pre-S10 Invariant)
 
-Before merging a completed branch or advancing from S9 to S10, the lead orchestrator MUST NOT passively rubber-stamp subagent completion markdown ("Postbox Syndrome"):
-- The orchestrator MUST run `git diff origin/main..HEAD --stat` and inspect the core implementation files.
-- The orchestrator MUST verify with its own eyes that implementations are genuine, dependencies are wired, and no fake ID generators or empty stubs were committed.
-- Only after diff verification does the orchestrator merge the branch and advance to S10.
+Before advancing from S9 to S10, the lead orchestrator must independently inspect the actual change set against the recorded starting source revision and scoped paths, accounting for concurrent work. Inspect the core implementation, actual dependency wiring and real execution evidence; reject fake IDs, empty stubs and unsupported completion claims. Follow the target project's delivery policy separately. If evidence is missing, record the exact gap and do not claim independent acceptance.
 
 ## Triage Gate (S5)
 
@@ -93,7 +97,15 @@ In S5, classify every finding from S4 using the fix decision rules defined in `a
 - `log-only`: Style, optional cleanup, or low-value refactors -> record in ledger and exclude from plan.
 - `blocked`: Changes needing product approval, secret handling, or migrations -> halt or escalate.
 
-If no `fix-now` findings remain, transition directly from S5 to S10 (Ledger Update).
+Before S6, challenge the proposed scope using Pareto and the five-step engineering filter:
+1. Pareto: identify the few changes with the strongest observed impact on the actual outcome, risk or repeated friction. No fixed 80/20 quota or fabricated scoring.
+2. Challenge requirements and ownership: verify each requirement and its source.
+3. Delete optional steps, dependencies and proposed abstractions that lack a demonstrated job.
+4. Simplify the remaining design.
+5. Accelerate the shortest verifiable path.
+6. Automate only justified repeated or otherwise impractical work after simplification.
+
+Keep this as a compact decision in the existing triage artifact. Preserve applicable critical invariants, safety, data integrity, real contracts and necessary verification. Open defects retain their severity and explicit disposition; scope reduction cannot turn an unresolved applicable blocker into PASS. If requirements change, refresh the same Architecture Context Map before planning. Review-only scope exits to S10 with findings, without executing fixes; if no authorized `fix-now` findings remain, transition directly to S10.
 
 ## Stop Conditions
 

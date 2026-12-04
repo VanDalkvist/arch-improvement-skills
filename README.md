@@ -1,5 +1,7 @@
 # Arch Improvement Skills
 
+**Версия workflow: 1.0.0** — [VERSION](VERSION) · [CHANGELOG](CHANGELOG.md).
+
 Навыки для агентов, которые запускают архитектурно-осмысленный цикл улучшения репозитория: review -> plan -> fix -> verify -> learn.
 
 Это не “ещё один code review prompt”. Это state machine поверх Superpowers и arch-rules, чтобы агент не просто нашёл проблемы, а разумно выбрал, что чинить, что только логировать, что блокировать, и как не потерять уроки между циклами.
@@ -55,13 +57,13 @@
 
 | State | Смысл |
 | --- | --- |
-| S0 Bootstrap | repo root, branch, dirty worktree, local instructions |
+| S0 Bootstrap | repo root, source revision, existing changes, local instructions |
 | S1 Memory Load | прочитать project-local memory |
-| S2 Orientation | найти source of truth и собрать Architecture Context Map |
-| S3 Brainstorm | согласовать и подтвердить дизайн с пользователем (hard-gate) |
+| S2 Orientation | найти source of truth и предварительную Architecture Context Map |
+| S3 Intent & Research | уточнить замысел, исследовать применимые вопросы, финализировать карту; approval по полномочиям проекта |
 | S3a Legacy Discovery | до трёх кандидатов на удаление или явный SKIPPED/NOT_RUN |
 | S4 Review | найти реальные defects и risks |
-| S5 Triage Gate | решить `fix-now`, `log-only`, `blocked` |
+| S5 Triage & Scope Filter | `fix-now`, `log-only`, `blocked`; Парето, проверка требований, удаление лишнего, упрощение, ускорение, автоматизация; review-only → S10 |
 | S6 Plan Write | сохранить Superpowers plan |
 | S7 Plan Review | критически проверить план до исполнения |
 | S8 Execute Fix Slice | чинить только planned slices |
@@ -147,6 +149,8 @@ flowchart TD
 - никаких fix вне плана, кроме минимального unblock verification, и это логируется;
 - никакого перехода между состояниями без обязательного артефакта.
 
+Политика интеграции, выпуска и активации принадлежит целевому проекту. Для оценки изменений цикл фиксирует исходную ревизию и фактический срез. Для review-only результатом служат findings, triage и ledger; реализация и S9 не запускаются.
+
 ## Зависимости
 
 Пакет не standalone.
@@ -189,8 +193,8 @@ flowchart TD
    - явно указанный baseline URL;
    - иначе [ai-meatbags/arch-rules](https://github.com/ai-meatbags/arch-rules).
 4. Установить все `arch-improvement-*` skills.
-5. Перед запуском loop вызвать `arch-rules-context` и получить `Architecture Context Map`.
-6. Только потом запускать `arch-improvement-loop`.
+5. Проверить доступность baseline и `arch-rules-context`.
+6. Запустить `arch-improvement-loop`: предварительная карта на S2, финальная на S3.
 
 Fail-fast форма:
 
