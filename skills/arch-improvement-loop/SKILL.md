@@ -5,7 +5,7 @@ description: "Use when asked to repeatedly review and improve an existing codeba
 
 # Arch Improvement Loop
 
-Workflow contract: 2.0.1. Version source: repository `VERSION`.
+Workflow contract: 3.0.0. Version source: repository `VERSION`.
 
 ## Purpose
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.0 — 2026-12-05
+
+- Rename the distribution repository to Arch Loop and consolidate the three architecture-rule application skills from their last standalone 1.0.1 revision `ba8eb42a7fe6a677ac1f3be7c30cf50b9d54f048`. The full package now contains twelve independently callable skills under their existing IDs. One source revision and installation; the selected architecture policy stays external. State graph and skill contracts unchanged. Old separate distribution is superseded.
+
 ## 2.0.1 — 2026-12-05
 
 - Restore policy ownership: the loop delegates architecture decisions and evidence methods to required skills and consumes their artifacts/verdicts. Remove embedded AP-specific requirements and copied execution criteria; preserve MUST dispatch, state transitions, reviewed plan, scope filter and independent verification circuits. Generic fix and product outcome methods retain their own responsibilities.

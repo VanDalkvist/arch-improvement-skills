@@ -7,7 +7,7 @@ This repository contains portable agent skills. Keep it generic and open-source 
 - Do not add machine-specific paths, private repository names, tokens, chat contents, or user-specific memory.
 - Keep skills under `skills/<skill-name>/SKILL.md`.
 - Keep `arch-improvement-loop` as a thin state-machine orchestrator. It owns required skill dispatch, artifact gates and transitions. Architecture policy belongs to the selected baseline; application methods belong to architecture skills; execution and verification methods belong to their respective skills. Do not copy normative AP rules or review, fix, memory, or ledger procedures into the loop.
-- Install all nine `arch-improvement-*` skills as a set. Installing only the loop skill is incomplete.
+- Install all twelve `arch-*` skills from one repository revision for the full loop. The three architecture application skills remain independently callable.
 - Before publishing, check for local coupling:
 
 ```sh

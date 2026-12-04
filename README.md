@@ -1,6 +1,6 @@
-# Arch Improvement Skills
+# Arch Loop
 
-**Версия workflow: 2.0.1** — [VERSION](VERSION) · [CHANGELOG](CHANGELOG.md).
+**Версия workflow: 3.0.0** — [VERSION](VERSION) · [CHANGELOG](CHANGELOG.md).
 
 Навыки для агентов, которые запускают архитектурно-осмысленный цикл улучшения репозитория: review -> plan -> fix -> verify -> learn.
 
@@ -15,7 +15,7 @@
 - агент уверенно говорит, что всё нормально;
 - но непонятно, где архитектурные границы, какие риски остались и почему конкретные правки были сделаны.
 
-`arch-improvement-skills` закрывает работу:
+`arch-loop` закрывает работу:
 
 > Я хочу дать агенту репозиторий и попросить его улучшать код не хаотично, а по циклу: сначала понять контекст и правила, потом найти реальные проблемы, потом спланировать bounded fixes, потом починить только разумное, всё проверить и записать, что осталось.
 
@@ -34,6 +34,11 @@
 - `arch-improvement-fix` - bounded repair через TDD и architecture gates.
 - `arch-improvement-product-review` - независимое продуктовое ревью пользовательского сценария, ожиданий vs реальности и полноты UX/CLI состояний.
 - `arch-improvement-ledger` - markdown-журнал findings, решений, правок, verification и residual risk.
+- `arch-rules-context` — определение применимости выбранного baseline и Architecture Context Map.
+- `arch-rules-slice-planning` — применение правил к плану и срезам.
+- `arch-rules-implementation-review` — архитектурное ревью по применимым правилам.
+
+Все 12 скиллов поставляются из одного репозитория. Context, Slice Planning и Implementation Review допускают самостоятельный вызов по своему контракту. Для полного цикла обязательна точка входа `arch-improvement-loop`.
 
 Важный принцип: `arch-improvement-loop` не должен становиться god-skill. Он только управляет переходами state machine. Работу делают узкие skills.
 
@@ -159,8 +164,7 @@ flowchart TD
 Нужно установить:
 
 1. [Superpowers](https://github.com/obra/superpowers)
-2. [arch-rules-skills](https://github.com/VanDalkvist/arch-rules-skills)
-3. этот repo: [arch-improvement-skills](https://github.com/VanDalkvist/arch-improvement-skills)
+2. этот repo: [arch-loop](https://github.com/VanDalkvist/arch-loop) (все 12 скиллов).
 
 Также нужен readable architecture baseline:
 
@@ -188,12 +192,12 @@ flowchart TD
 Если агенту дали только ссылку на этот repo, он должен сделать так:
 
 1. Проверить, что Superpowers установлен.
-2. Установить или проверить `arch-rules-skills`.
+2. Установить или проверить все 12 скиллов из Arch Loop.
 3. Найти readable architecture baseline:
    - project-pinned rules;
    - явно указанный baseline URL;
    - иначе [ai-meatbags/arch-rules](https://github.com/ai-meatbags/arch-rules).
-4. Установить все `arch-improvement-*` skills.
+4. Проверить наличие всех `arch-*` skills из этого репозитория.
 5. Проверить доступность baseline и `arch-rules-context`.
 6. Запустить `arch-improvement-loop`: предварительная карта на S2, финальная на S3.
 
@@ -241,21 +245,20 @@ Next action: <install dependency or provide baseline URL/path>
 
 ```text
 First ensure Superpowers is installed and that these skills are available: superpowers:using-superpowers, superpowers:writing-plans, superpowers:executing-plans, superpowers:test-driven-development, superpowers:verification-before-completion.
-Then install arch-rules-skills from https://github.com/VanDalkvist/arch-rules-skills.
 Before running arch-improvement-loop, resolve a readable architecture-rules baseline. Prefer project-pinned rules; otherwise use https://github.com/ai-meatbags/arch-rules.
-Install all skills from https://github.com/VanDalkvist/arch-improvement-skills/tree/main/skills into Codex.
-Use the Codex skill-installer flow if available. Install every arch-improvement-* skill, not only arch-improvement-loop.
-Fail fast if Superpowers, arch-rules-skills, or a readable baseline is missing.
+Install all skills from https://github.com/VanDalkvist/arch-loop/tree/main/skills into Codex.
+Use the Codex skill-installer flow if available. Install all twelve arch-* skills from the same revision.
+Fail fast if Superpowers, required Arch Loop skills, or a readable baseline is missing.
 After installation, restart Codex so the skills are discovered.
 ```
 
 Manual fallback:
 
 ```sh
-git clone https://github.com/VanDalkvist/arch-improvement-skills.git
-cd arch-improvement-skills
+git clone https://github.com/VanDalkvist/arch-loop.git
+cd arch-loop
 mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-cp -R skills/arch-improvement-* "${CODEX_HOME:-$HOME/.codex}/skills/"
+cp -R skills/arch-* "${CODEX_HOME:-$HOME/.codex}/skills/"
 ```
 
 ## Установка В Claude Code
@@ -265,19 +268,19 @@ cp -R skills/arch-improvement-* "${CODEX_HOME:-$HOME/.codex}/skills/"
 Personal install:
 
 ```sh
-git clone https://github.com/VanDalkvist/arch-improvement-skills.git
-cd arch-improvement-skills
+git clone https://github.com/VanDalkvist/arch-loop.git
+cd arch-loop
 mkdir -p "$HOME/.claude/skills"
-cp -R skills/arch-improvement-* "$HOME/.claude/skills/"
+cp -R skills/arch-* "$HOME/.claude/skills/"
 ```
 
 Project install:
 
 ```sh
-git clone https://github.com/VanDalkvist/arch-improvement-skills.git
+git clone https://github.com/VanDalkvist/arch-loop.git
 cd your-project
 mkdir -p .claude/skills
-cp -R ../arch-improvement-skills/skills/arch-improvement-* .claude/skills/
+cp -R ../arch-loop/skills/arch-* .claude/skills/
 ```
 
 Claude Code skills documentation: https://code.claude.com/docs/en/skills
@@ -302,7 +305,7 @@ grep -R "<project-specific-name>\|<absolute-home-path>\|<private-user-name>" -n 
 Для Codex schema validation:
 
 ```sh
-for skill in skills/arch-improvement-*; do
+for skill in skills/arch-*; do
   uv run --with pyyaml python "$HOME/.codex/skills/.system/skill-creator/scripts/quick_validate.py" "$skill"
 done
 ```

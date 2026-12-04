@@ -1,6 +1,6 @@
 # Agent Installation Guide
 
-Use this guide when an agent is asked to install the Arch Improvement Skills pack.
+Use this guide when an agent is asked to install the Arch Loop pack.
 
 ## Install Contract
 
@@ -15,6 +15,9 @@ Install every directory under `skills/`:
 - `arch-improvement-product-review`
 - `arch-improvement-fix`
 - `arch-improvement-ledger`
+- `arch-rules-context`
+- `arch-rules-slice-planning`
+- `arch-rules-implementation-review`
 
 Do not install only `arch-improvement-loop`; it is an orchestrator and depends on the narrower skills.
 
@@ -36,15 +39,9 @@ Required Superpowers skill surface:
 - `superpowers:test-driven-development`
 - `superpowers:verification-before-completion`
 
-This pack also expects these architecture-rule skills:
+The three architecture-rule skills are included in this package and can be invoked independently. Install all twelve from the same revision for the full loop.
 
-- `arch-rules-context`
-- `arch-rules-slice-planning`
-- `arch-rules-implementation-review`
-
-Install them from https://github.com/VanDalkvist/arch-rules-skills before installing this pack.
-
-The target project must provide or point to an architecture-rules baseline. If it does not, use the default public baseline documented by `arch-rules-skills`: https://github.com/ai-meatbags/arch-rules
+The target project must provide or point to an architecture-rules baseline. If it does not, use the default public baseline documented by `arch-rules-context`: https://github.com/ai-meatbags/arch-rules
 
 Before running `arch-improvement-loop`, resolve a readable baseline and ensure `arch-rules-context` supports preflight and finalization. S2 produces the provisional map; S3 finalizes it after intent/research. Record the installed source revision and workflow VERSION.
 
@@ -64,56 +61,54 @@ Do not degrade into a plain review checklist.
 Preferred:
 
 1. Confirm Superpowers is available in Codex, or install it from https://github.com/obra/superpowers/blob/main/docs/README.codex.md.
-2. Install `arch-rules-skills` from https://github.com/VanDalkvist/arch-rules-skills.
+2. Install all twelve skills from this repository.
 3. Resolve a readable architecture-rules baseline: project-pinned first, otherwise https://github.com/ai-meatbags/arch-rules.
 4. Use Codex's `skill-installer` flow for this GitHub repository if available.
-5. Install all nine `skills/arch-improvement-*` paths.
+5. Install all twelve `skills/arch-*` paths.
 6. Tell the user to restart Codex after installation.
 
 Manual fallback:
 
 ```sh
-git clone https://github.com/VanDalkvist/arch-improvement-skills.git
-cd arch-improvement-skills
+git clone https://github.com/VanDalkvist/arch-loop.git
+cd arch-loop
 mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-cp -R skills/arch-improvement-* "${CODEX_HOME:-$HOME/.codex}/skills/"
+cp -R skills/arch-* "${CODEX_HOME:-$HOME/.codex}/skills/"
 ```
 
 Verify:
 
 ```sh
-find "${CODEX_HOME:-$HOME/.codex}/skills" -maxdepth 2 -path "*/arch-improvement-*/SKILL.md" -print
+find "${CODEX_HOME:-$HOME/.codex}/skills" -maxdepth 2 -path "*/arch-*/SKILL.md" -print
 ```
 
 ## Claude Code
 
 Install the Superpowers Claude plugin first, or confirm equivalent Superpowers skills are already installed: https://claude.com/plugins/superpowers
 
-Install `arch-rules-skills` before this pack: https://github.com/VanDalkvist/arch-rules-skills
-
 Personal install:
 
 ```sh
-git clone https://github.com/VanDalkvist/arch-improvement-skills.git
-cd arch-improvement-skills
+git clone https://github.com/VanDalkvist/arch-loop.git
+cd arch-loop
 mkdir -p "$HOME/.claude/skills"
-cp -R skills/arch-improvement-* "$HOME/.claude/skills/"
+cp -R skills/arch-* "$HOME/.claude/skills/"
 ```
 
 Project install:
 
 ```sh
-git clone https://github.com/VanDalkvist/arch-improvement-skills.git
+git clone https://github.com/VanDalkvist/arch-loop.git
 cd your-project
 mkdir -p .claude/skills
-cp -R ../arch-improvement-skills/skills/arch-improvement-* .claude/skills/
+cp -R ../arch-loop/skills/arch-* .claude/skills/
 ```
 
 Verify:
 
 ```sh
-find "$HOME/.claude/skills" -maxdepth 2 -path "*/arch-improvement-*/SKILL.md" -print
-find .claude/skills -maxdepth 2 -path "*/arch-improvement-*/SKILL.md" -print 2>/dev/null || true
+find "$HOME/.claude/skills" -maxdepth 2 -path "*/arch-*/SKILL.md" -print
+find .claude/skills -maxdepth 2 -path "*/arch-*/SKILL.md" -print 2>/dev/null || true
 ```
 
 Restart Claude Code if the top-level skills directory did not exist before installation.
