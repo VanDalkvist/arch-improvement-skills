@@ -5,7 +5,7 @@ description: "Use when asked to repeatedly review and improve an existing codeba
 
 # Arch Improvement Loop
 
-Workflow contract: 2.0.0. Version source: repository `VERSION`.
+Workflow contract: 2.0.1. Version source: repository `VERSION`.
 
 ## Purpose
 
@@ -23,7 +23,7 @@ Hard rules:
 - No state transition without producing that state's required artifact.
 - Repository integration, version-control strategy, release, and activation belong to the target project's operating contract. This loop supplies scoped verification evidence and does not prescribe delivery mechanics.
 - Use an explicitly authorized scope. Clarify material ambiguity; request approval only when the applicable operating contract or authorization requires it. For a settled task, record the existing intent.
-- The orchestrator only routes states. Narrow skills do the work.
+- The orchestrator owns state transitions, required skills and artifacts. Canonical architecture policy and application methods remain with their owners. Pass the finalized map and plan to the required skills; consume their findings/evidence and verdicts. Do not restate rule requirements, criteria, or execution methods here.
 - Technical failures in S4/S8/S9 route through `arch-improvement-review`'s evidence gate; use `arch-improvement-fix` for bounded remediation, re-enter triage/planning when scope changes, and retain source-linked evidence in existing artifacts. No new cycle state.
 
 ## State Machine
@@ -56,11 +56,7 @@ In S6, delegate plan creation to `superpowers:writing-plans` and `arch-rules-sli
 docs/superpowers/plans/YYYY-MM-DD-arch-improvement-cycle-N.md
 ```
 
-The plan artifact must strictly satisfy the contracts defined in `arch-rules-slice-planning`:
-- **Slice 0 Invariant (AP-075):** If the cycle introduces a new subsystem, architectural boundary, multi-package layout, or protocol migration, Task 1 must be Slice 0 (Walking Skeleton) — a minimal, end-to-end vertical slice proving the pipeline before horizontal layering.
-- **Lean Plan Format:** Decisions, interfaces, signatures, spec values, and test assertions (no whole-code transcripts).
-- **Behavioral Assertions (AP-076):** Failing tests must assert actual state changes or dependency calls, not empty receipt envelopes.
-- Bounded fix slices covering `fix-now` findings, explicit exclusions for `log-only`/`blocked`, and ledger/memory update steps.
+The plan artifact must satisfy the contracts of the required planning skills and the finalized Architecture Context Map. Require bounded fix slices covering selected findings, explicit exclusions, and ledger/memory updates. Rule interpretation and planning methods belong to the delegated skills and their selected baseline.
 
 Do not execute S8 until S7 has critically reviewed the saved plan.
 
@@ -68,18 +64,14 @@ Do not execute S8 until S7 has critically reviewed the saved plan.
 
 In S7/S8, delegate execution to `arch-improvement-fix` (supported by `superpowers:executing-plans` or `superpowers:subagent-driven-development`).
 
-The executor must strictly follow the execution standards in `arch-improvement-fix`:
-- Execute only planned fix slices.
-- Follow TDD with **Assertion Integrity (AP-076)**: test assertions must verify actual execution and state changes, rejecting vacuous stubs.
-- **Context-Preserving Remediation (Resume-Loop):** When resolving review findings, re-dispatch the existing implementer subagent with the structured findings packet to preserve accumulated working context.
-- Style-only issues remain `log-only`.
+Require the executor to follow the reviewed plan and the execution/evidence contract of `arch-improvement-fix`. Send the selected scope, finalized context map and current plan; retain the returned evidence. Remediation follows that skill's procedure.
 
 ### Two-Circuit Parallel Verification (S9)
 
 In state S9 (Verify Gate), the orchestrator launches two parallel independent verification circuits:
 
-1. **Architectural Reviewer:** Dispatched with `arch-rules-implementation-review` (evaluates architecture boundaries, AP rules, and the 4 Semantic Probes: Dependency Traceability, Runtime Completeness, Entry Point Wiring, and Anti-Gaming).
-2. **Product Reviewer:** Dispatched with `arch-improvement-product-review` (evaluates real user journeys as a true black box on compiled surfaces, enforcing the Functional Outcome Invariant against hollow acknowledgment envelopes).
+1. **Architectural Reviewer:** Dispatched with `arch-rules-implementation-review` (returns architecture findings and verdict under the finalized context map).
+2. **Product Reviewer:** Dispatched with `arch-improvement-product-review` (returns independent user-outcome evidence and verdict).
 
 The S9 gate is passed ONLY when BOTH reviewers produce their required verification artifacts with `VERDICT: PASS`. If either reviewer reports `FAIL`:
 - Findings are triaged (`fix-now`, `log-only`, `blocked`).
@@ -88,7 +80,7 @@ The S9 gate is passed ONLY when BOTH reviewers produce their required verificati
 
 ### Orchestrator Evidence Gate (Pre-S10 Invariant)
 
-Before advancing from S9 to S10, the lead orchestrator must independently inspect the actual change set against the recorded starting source revision and scoped paths, accounting for concurrent work. Inspect the core implementation, actual dependency wiring and real execution evidence; reject fake IDs, empty stubs and unsupported completion claims. Follow the target project's delivery policy separately. If evidence is missing, record the exact gap and do not claim independent acceptance.
+Before advancing from S9 to S10, the lead orchestrator must independently inspect the actual change set against the recorded starting source revision and scoped paths, accounting for concurrent work. Confirm that the returned artifacts address the selected scope and actual change set, with source-linked execution evidence; resolve material gaps through the owning review skill. Follow the target project's delivery policy separately. If evidence is missing, record the exact gap and do not claim independent acceptance.
 
 ## Triage Gate (S5)
 

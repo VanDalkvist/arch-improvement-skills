@@ -40,7 +40,7 @@ Actively execute real commands or interactions across three mandatory journeys:
 - **Functional Outcome Invariant (Anti-Receipt Rule):**
   - An acknowledgment receipt (e.g. an acceptance token, task ID ticket, HTTP 202 response, or "task queued" banner) **IS NOT A FINISHED HAPPY PATH**.
   - The journey is complete ONLY when the actual functional deliverable is observed: response streamed/printed, file created, database record persisted, or task outcome verified.
-  - Returning an acknowledgment receipt while the underlying operation was never executed or fails silently is classified as **[P1] False Success / Hollow Acknowledgment (AP-076)**.
+  - Returning an acknowledgment receipt while the underlying operation was never executed or fails silently is classified as **[P1] False Success / Hollow Acknowledgment**.
 - **Verification checks:**
   - Did the command/flow complete successfully with exit code 0?
   - Is the delivered outcome complete, clear, and directly usable?

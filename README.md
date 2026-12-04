@@ -1,6 +1,6 @@
 # Arch Improvement Skills
 
-**Версия workflow: 2.0.0** — [VERSION](VERSION) · [CHANGELOG](CHANGELOG.md).
+**Версия workflow: 2.0.1** — [VERSION](VERSION) · [CHANGELOG](CHANGELOG.md).
 
 Навыки для агентов, которые запускают архитектурно-осмысленный цикл улучшения репозитория: review -> plan -> fix -> verify -> learn.
 
@@ -80,7 +80,7 @@
 1. **Архитектурный ревьюер** (`arch-rules-implementation-review`):
    - проверка архитектурных границ и композиционных корней;
    - соответствие baseline AP-правилам;
-   - соблюдение бюджетов строк (AP-019);
+   - применимые архитектурные ограничения из Context Map;
    - детерминизм и изоляция тестов.
 2. **Продуктовый ревьюер** (`arch-improvement-product-review`):
    - сквозная трассировка пользовательского сценария (User Journey): ввод → реакция → результат → ошибки;
@@ -130,7 +130,7 @@ flowchart TD
     S8[S8 Execute Fix Slice] --> S9[S9 Verify Gate]
     subgraph S9_Parallel["Параллельный двухконтурный гейт"]
         direction LR
-        Arch["Архитектурный ревьюер<br/>(arch-rules-implementation-review)<br/>• Границы слоев<br/>• AP-правила<br/>• Бюджет строк AP-019<br/>• Детерминизм тестов"]
+        Arch["Архитектурный ревьюер<br/>(arch-rules-implementation-review)<br/>• Границы слоев<br/>• AP-правила<br/>• Применимые критерии<br/>• Детерминизм тестов"]
         Prod["Продуктовый ревьюер<br/>(arch-improvement-product-review)<br/>• Сквозной User Journey<br/>• Ожидания vs Реальность<br/>• Слепые зоны UX/CLI<br/>• Необработанные состояния"]
     end
     S9 --> Arch

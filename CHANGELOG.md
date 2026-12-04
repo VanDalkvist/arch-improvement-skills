@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1 — 2026-12-05
+
+- Restore policy ownership: the loop delegates architecture decisions and evidence methods to required skills and consumes their artifacts/verdicts. Remove embedded AP-specific requirements and copied execution criteria; preserve MUST dispatch, state transitions, reviewed plan, scope filter and independent verification circuits. Generic fix and product outcome methods retain their own responsibilities.
+
 ## 2.0.0 — 2026-12-04
 
 - Extract S5 scope filtering into independent `arch-improvement-scope-filter` skill; mandatory dispatch with explicit Scope Decision.
